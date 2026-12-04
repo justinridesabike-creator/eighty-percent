@@ -222,6 +222,7 @@ table.sl tr.zone-div.sec-out td { background: var(--chip); color: var(--muted); 
   </div>
   <div id="raceList"></div>
   <p class="footer-note" id="appVersion"></p>
+  <p class="footer-note" id="testLink"><a href="?test">Test mode: replay a past World Cup race</a></p>
 </main>
 
 <!-- Race screen -->
@@ -288,11 +289,13 @@ table.sl tr.zone-div.sec-out td { background: var(--chip); color: var(--muted); 
 <div id="toast" class="toast hidden"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
 <script src="vendor/pdf.min.js"></script>
+<script src="test-mode.js"></script>
 <script>
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
 /* ---------- Storage ---------- */
-const STORE_KEY = 'pull80.races.v1';
+// Test mode (?test) keeps its replayed races apart from the real ones.
+const STORE_KEY = window.TEST ? TEST.storeKey : 'pull80.races.v1';
 function loadRaces() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; }
 }
@@ -1240,6 +1243,7 @@ document.addEventListener('pointerdown', () => { lastTapAt = Date.now(); }, true
 const CR_API = 'https://prod.chronorace.be/api/results/';
 const liveState = {};          // per race id: { busy, lastTry, error, reg }
 function crGet(path) {
+  if (window.TEST) return TEST.crGet(path);
   return fetch(CR_API + path, { cache: 'no-store' }).then(res => {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return res.json();
@@ -1608,9 +1612,10 @@ $('#toastUndo').onclick = () => {
   if (currentId) renderRace();
 };
 
-const APP_VERSION = 33;
+const APP_VERSION = 34;
 $('#appVersion').textContent = `80% Zone version ${APP_VERSION}`;
 $('#verTag').textContent = 'v' + APP_VERSION;
+if (window.TEST) { $('#testLink').classList.add('hidden'); TEST.init(); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   // updateViaCache 'none' makes the iPad check for a new sw.js on every launch instead of trusting its HTTP cache.
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })

@@ -1,7 +1,7 @@
 // Offline cache: bump VERSION (and APP_VERSION in index.html) whenever app files change.
-const VERSION = 'pull80-v33';
+const VERSION = 'pull80-v34';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png',
-  'vendor/pdf.min.js', 'vendor/pdf.worker.min.js'];
+  'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'test-mode.js'];
 
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's HTTP cache (GitHub Pages allows 10 minutes), so we store the real new files.
